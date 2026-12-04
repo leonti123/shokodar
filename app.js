@@ -153,7 +153,7 @@ function revs() { const R = $("#revs"); R.textContent = ""; REV.slice(0, rn).for
 $("#revMore").onclick = () => { rn = REV.length; revs(); }; revs();
 
 /* form */
-const LEAD_URL = "https://script.google.com/macros/s/AKfycby3_mdaCfx-Kv0MWD1RiwXnmTO47GtAS9zrH0WZsPcyeEGYHIRrXQjAU_EtMCfIypOW/exec";
+const LEAD_URL = "https://script.google.com/macros/s/AKfycbypoGhEMSMA987GHSuVa1RW23XjnL-G3PhN2OQe2qAEK-ijwhFnsILfPv4IY4I_Kq5y/exec";
 const form = $("#form"), msg = $("#msg"), btn = form.querySelector("[type=submit]");
 $("#form [name=date]").min = new Date().toISOString().slice(0, 10);
 form.addEventListener("input", e => { e.target.classList.remove("bad"); msg.textContent = ""; });
@@ -167,7 +167,7 @@ form.addEventListener("submit", async e => {
   const comment = f.comment.value.trim().replace(/\s*\n\s*/g, "; ");
   const date = f.date.value && f.date.value.split("-").reverse().join(".");
   const items = pick.map(n => `${by[n].t} ${rub(by[n].p)}`).join(", ");
-  const details = ["Макет shokodar", items, date && "к дате " + date, f.budget.value.trim() && "бюджет " + f.budget.value.trim(), "связь: " + f.via.value, comment].filter(Boolean).join(", ");
+  const details = ["Сайт ШокоДар", items, date && "к дате " + date, f.budget.value.trim() && "бюджет " + f.budget.value.trim(), "связь: " + f.via.value, comment].filter(Boolean).join(", ");
   btn.disabled = true; btn.textContent = "Отправляем…";
   try {
     const r = await fetch(LEAD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({site: location.hostname, name: f.name.value.trim(), phone: f.phone.value.trim(), details, comment, website: ""}), signal: AbortSignal.timeout(20000)});
