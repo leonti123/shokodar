@@ -178,6 +178,7 @@ form.addEventListener("submit", async e => {
   try {
     const r = await fetch(LEAD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({site: location.hostname, name: f.name.value.trim(), phone, details, comment, website: ""}), signal: AbortSignal.timeout(20000)});
     if (!r.ok || (await r.json()).ok !== true) throw 0;
+    window.goal?.("lead");
     form.reset(); pick = []; save(); say("Спасибо, заявка принята! Я свяжусь с вами и уточню детали.");
   } catch { say('Заявка не отправилась. Напишите <a href="https://vk.me/buketkonfet_vkusno" target="_blank" rel="noopener">в ВК</a> или позвоните <a href="tel:+79164611470">8 916 461-14-70</a>.', 1); }
   finally { btn.disabled = false; btn.textContent = "Отправить заявку"; }

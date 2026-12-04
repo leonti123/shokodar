@@ -5,7 +5,7 @@ const fields = {
   reviews:[['t','Автор'],['d','Дата отзыва'],['quote','Отзыв','long'],['stars','Оценка',{'0':'Без оценки','5':'Пять звёзд'}]]
 };
 const dialog = document.createElement('dialog');
-dialog.className = 'master-dialog';
+dialog.className = 'master-dialog ym-hide-content';
 dialog.setAttribute('aria-labelledby','master-title');
 document.body.append(dialog);
 const draftKey = 'shokodar-editor-v1';
