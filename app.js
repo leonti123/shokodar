@@ -1,9 +1,12 @@
+const ITEMS = window.SITE_DATA.cat;
 const $ = s => document.querySelector(s);
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const rub = n => String(n).replace(/\B(?=(\d{3})+$)/g, " ") + " ₽";
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const escapeHTML = value => String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+document.querySelector("#work-count").textContent = ITEMS.length;
 const by = Object.fromEntries(ITEMS.map(x => [x.n, x]));
-const src = (x, k = 0) => "img/" + x.i[k] + ".webp";
+const src = (x, k = 0) => x.i[k];
 const CATS = {ng: "Новый год", buk: "Букеты из конфет", tort: "Торты из конфет", muj: "Мужские и колбасные", oreh: "Орехи и сухофрукты", shok: "Шоколад и клубника", uch: "Учителям и врачам", foto: "С вашим фото", baby: "Торты из подгузников", svad: "Свадьба", prof: "По профессии", decor: "Топиарии"};
 
 /* paper cup */
@@ -14,8 +17,11 @@ const CUP = c => `<svg class="cup" style="color:${c}"><use href="#cup"/></svg>`;
 /* hero box */
 const BOX = [["buk", 28, "Букеты", "#c4163f"], ["tort", 11, "Торты из конфет", "#8a4a1c"], ["oreh", 24, "Орехи и фрукты", "#d98b0c"], ["muj", 111, "Мужчинам", "#5c3a21"], ["j"], ["shok", 68, "Шоколад, клубника", "#e8567e"], ["baby", 157, "Малышам", "#e78fa8"], ["foto", 265, "С фото", "#3c7a4e"], ["ng", 4, "Новый год", "#0f5a3c"]];
 BOX.forEach(([c, n, t, col]) => {
-  if (c === "j") { const a = el("a", "cell j", `<span class="pc">${CUP("#ffc23d")}<img src="img/julia.webp" alt="Юлия Голосова"></span><span>Юлия, мастер</span>`); a.href = "#o-mne"; return $("#box").append(a); }
-  const b = el("button", "cell", `<span class="pc">${CUP(col)}<img src="${HERO[c] || src(by[n])}" alt=""></span><span>${t}</span><small>от ${rub(Math.min(...ITEMS.filter(x => x.c === c).map(x => x.p)))}</small>`);
+  if (c === "j") { const a = el("a", "cell j", `<span class="pc">${CUP("#ffc23d")}<img src="${escapeHTML(document.querySelector('.me-p img').getAttribute('src'))}" alt="Юлия Голосова"></span><span>Юлия, мастер</span>`); a.href = "#o-mne"; return $("#box").append(a); }
+  const group = ITEMS.filter(x => x.c === c);
+  if (!group.length) return;
+  const cover = group.find(x => x.n === n) || group[0];
+  const b = el("button", "cell", `<span class="pc">${CUP(col)}<img src="${escapeHTML(src(cover))}" alt=""></span><span>${t}</span><small>от ${rub(Math.min(...group.map(x => x.p)))}</small>`);
   b.type = "button"; b.onclick = () => goCat(c); $("#box").append(b);
 });
 
@@ -27,7 +33,7 @@ function toggle(n) { pick = pick.includes(n) ? pick.filter(x => x !== n) : [...p
 const sumP = () => pick.reduce((a, n) => a + by[n].p, 0);
 function drawPick() {
   const P = $("#picked"); P.textContent = "";
-  pick.forEach(n => { const x = by[n], d = el("div", "", `<img src="${src(x)}" alt=""><span>${x.t}</span><b>${rub(x.p)}</b>`), b = el("button", "", "×"); b.type = "button"; b.setAttribute("aria-label", "Убрать " + x.t); b.onclick = () => toggle(n); d.append(b); P.append(d); });
+  pick.forEach(n => { const x = by[n], d = el("div", "", `<img src="${escapeHTML(src(x))}" alt=""><span>${escapeHTML(x.t)}</span><b>${rub(x.p)}</b>`), b = el("button", "", "×"); b.type = "button"; b.setAttribute("aria-label", "Убрать " + x.t); b.onclick = () => toggle(n); d.append(b); P.append(d); });
   if (pick.length > 1) P.append(el("p", "", "Вместе " + rub(sumP())));
   const B = $("#bar"); B.hidden = !pick.length; B.textContent = `В заявке ${pick.length}, ${rub(sumP())}`;
   document.querySelectorAll(".ad").forEach(b => { const on = pick.includes(+b.dataset.n); b.classList.toggle("in", on); b.textContent = on ? "✓" : "+"; b.setAttribute("aria-label", on ? "Убрать из заявки" : "Добавить в заявку"); });
@@ -36,15 +42,25 @@ new IntersectionObserver(e => { $("#bar").style.visibility = e[0].isIntersecting
 
 /* card */
 function card(x) {
-  const c = el("article", "card"), o = el("button", "op", `<span class="pic"><img src="${src(x)}" alt="${x.t}" loading="lazy">${x.i.length > 1 ? `<em>${x.i.length} фото</em>` : ""}</span><span class="tx"><strong>${rub(x.p)}</strong><b>${x.t}</b></span>`);
+  const c = el("article", "card"), o = el("button", "op", `<span class="pic"><img src="${escapeHTML(src(x))}" alt="${escapeHTML(x.t)}" loading="lazy">${x.i.length > 1 ? `<em>${x.i.length} фото</em>` : ""}</span><span class="tx"><strong>${rub(x.p)}</strong><b>${escapeHTML(x.t)}</b></span>`);
   o.type = "button"; o.onclick = () => open(x);
   const a = el("button", "ad", "+"); a.type = "button"; a.dataset.n = x.n; a.onclick = () => toggle(x.n);
   c.append(o, a); return c;
 }
 
 /* new year */
-$("#ngbig").onclick = () => open(by[5]);
-[6, 190, 105, 10, 211, 221, 58, 0].forEach(n => $("#ngrow").append(card(by[n])));
+const featured = by[5] || ITEMS.find(x => x.c === 'ng');
+const featuredButton = $("#ngbig");
+if (featured) {
+  featuredButton.querySelector("img").src = src(featured);
+  featuredButton.querySelector("img").alt = featured.t;
+  featuredButton.querySelector("b").textContent = featured.t;
+  featuredButton.querySelector("em").textContent = rub(featured.p);
+  featuredButton.onclick = () => open(featured);
+} else {
+  featuredButton.hidden = true;
+}
+[6, 190, 105, 10, 211, 221, 58, 0].filter(n => by[n]).forEach(n => $("#ngrow").append(card(by[n])));
 document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => goCat(b.dataset.cat));
 
 /* three candies */
@@ -53,7 +69,7 @@ const COL = [["#c4163f", "#e24a6b"], ["#e79a12", "#ffc23d"], ["#5f8a2b", "#8fb54
 let who = "w", seen = [];
 WHO.forEach(([k, t], i) => { const b = el("button", "", t); b.type = "button"; b.setAttribute("aria-pressed", !i); b.onclick = () => { who = k; seen = []; [...$("#who").children].forEach(z => z.setAttribute("aria-pressed", z === b)); spin(); }; $("#who").append(b); });
 const bud = $("#bud");
-bud.max = Math.ceil(Math.max(...ITEMS.map(item => item.p)) / Number(bud.step)) * Number(bud.step);
+bud.max = Math.ceil(Math.max(+bud.min + Number(bud.step), ...ITEMS.map(item => item.p)) / Number(bud.step)) * Number(bud.step);
 $("#budgetMax").textContent = rub(Number(bud.max));
 function budV() { $("#budV").textContent = rub(+bud.value); bud.style.setProperty("--p", (bud.value - bud.min) / (bud.max - bud.min) * 100 + "%"); }
 bud.oninput = () => { budV(); seen = []; }; budV();
@@ -77,7 +93,7 @@ let spun; new IntersectionObserver((e, o) => { if (e[0].isIntersecting && !spun)
 /* catalogue */
 const STEP = innerWidth > 1120 ? 15 : 12;
 let cat = "all", shown = STEP;
-const MIX = (() => { const G = Object.keys(CATS).map(k => ITEMS.filter(x => x.c === k)), o = []; for (let i = 0; o.length < ITEMS.length; i++) G.forEach(g => g[i] && o.push(g[i])); return o; })();
+const MIX = (() => { const G = Object.keys(CATS).map(k => ITEMS.filter(x => x.c === k)), o = []; for (let i = 0; i < Math.max(0, ...G.map(g => g.length)); i++) G.forEach(g => g[i] && o.push(g[i])); return o; })();
 [["all", "Все"], ...Object.entries(CATS)].forEach(([k, t]) => { const b = el("button", "", `${t} <i>${k === "all" ? ITEMS.length : ITEMS.filter(x => x.c === k).length}</i>`); b.type = "button"; b.dataset.k = k; b.onclick = () => setCat(k); $("#tabs").append(b); });
 function setCat(k) { cat = k; shown = STEP; draw(); }
 function goCat(k) { setCat(k); $("#katalog").scrollIntoView({behavior: calm ? "auto" : "smooth"}); const b = $(`#tabs [data-k=${k}]`), T = $("#tabs"); T.scrollTo({left: b.offsetLeft - 20}); }
@@ -95,7 +111,7 @@ const dlg = $("#dlg"); let cur;
 function open(x) {
   cur = x; $("#dCat").textContent = CATS[x.c]; $("#dName").textContent = x.t; $("#dPrice").textContent = rub(x.p); $("#dNote").textContent = x.d;
   const I = $("#dImg"), T = $("#dTh"); I.src = src(x); I.alt = x.t; T.textContent = "";
-  if (x.i.length > 1) x.i.forEach((n, k) => { const b = el("button", "", `<img src="${src(x, k)}" alt="">`); b.type = "button"; b.setAttribute("aria-label", "Фото " + (k + 1)); b.setAttribute("aria-pressed", !k); b.onclick = () => { I.src = src(x, k); [...T.children].forEach(z => z.setAttribute("aria-pressed", z === b)); }; T.append(b); });
+  if (x.i.length > 1) x.i.forEach((n, k) => { const b = el("button", "", `<img src="${escapeHTML(src(x, k))}" alt="">`); b.type = "button"; b.setAttribute("aria-label", "Фото " + (k + 1)); b.setAttribute("aria-pressed", !k); b.onclick = () => { I.src = src(x, k); [...T.children].forEach(z => z.setAttribute("aria-pressed", z === b)); }; T.append(b); });
   dA(); dlg.showModal(); dlg.scrollTop = 0;
 }
 const dA = () => { $("#dAdd").textContent = pick.includes(cur.n) ? "Убрать из заявки" : "Добавить в заявку"; };
@@ -127,29 +143,17 @@ $("#flGo").onclick = () => { const c = $("#form").elements.comment; c.value = `�
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting && !opn) { setTimeout(anim, 500); o.disconnect(); } }, {threshold: .5}).observe($("#rose"));
 
 /* professions */
-const PROF = [["Бухгалтер", 45], ["Музыкант", 113], ["Водитель", 382], ["Врач", 414], ["Инспектор ДПС", 340], ["Художник", 202], ["Актёр", 415], ["Пожарный", 432], ["Программист", 593], ["Скрипач", 465], ["Футболист", 471], ["Пловец", 339], ["Рыбак", 92], ["Военный", 171], ["Лётчик", 412], ["Фитнес-тренер", 236]];
+const PROF = [["Бухгалтер", 45], ["Музыкант", 113], ["Водитель", 382], ["Врач", 414], ["Инспектор ДПС", 340], ["Художник", 202], ["Актёр", 415], ["Пожарный", 432], ["Программист", 593], ["Скрипач", 465], ["Футболист", 471], ["Пловец", 339], ["Рыбак", 92], ["Военный", 171], ["Лётчик", 412], ["Фитнес-тренер", 236]].filter(([, n]) => by[n]);
 let pcur;
 function prof(t, n) { const x = pcur = by[n]; $("#pImg").src = src(x); $("#pImg").alt = x.t; $("#pWho").textContent = t; $("#pName").textContent = x.t; $("#pNote").textContent = x.d; $("#pPrice").textContent = rub(x.p); [...$("#plist").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.n == n)); pB(); }
 const pB = () => { $("#pAdd").textContent = pick.includes(pcur.n) ? "Убрать из заявки" : "Добавить в заявку"; };
-PROF.forEach(([t, n]) => { const b = el("button", "", `<img src="${src(by[n])}" alt="" loading="lazy"><span>${t}</span>`); b.type = "button"; b.dataset.n = n; b.onclick = () => { prof(t, n); if (innerWidth < 900) $(".pcard").scrollIntoView({behavior: "smooth", block: "nearest"}); }; $("#plist").append(b); });
-prof(...PROF[0]); $("#pAdd").onclick = () => { toggle(pcur.n); pB(); }; $("#pOpen").onclick = () => open(pcur);
+PROF.forEach(([t, n]) => { const b = el("button", "", `<img src="${escapeHTML(src(by[n]))}" alt="" loading="lazy"><span>${t}</span>`); b.type = "button"; b.dataset.n = n; b.onclick = () => { prof(t, n); if (innerWidth < 900) $(".pcard").scrollIntoView({behavior: "smooth", block: "nearest"}); }; $("#plist").append(b); });
+if (PROF.length) prof(...PROF[0]); else $("#prof").hidden = true; $("#pAdd").onclick = () => { toggle(pcur.n); pB(); }; $("#pOpen").onclick = () => open(pcur);
 
 /* reviews */
-const REV = [
-  ["Татьяна Козлова", "январь 2025", "Юлия профессионал своего дела! Все букеты сделаны с огромной любовью, в каждом своя изюминка! Заказываю постоянно и всегда что-то разное! Всегда всё вовремя и в срок. Молодец!", 5],
-  ["Заказ в Барнаул", "октябрь 2025", "Юлечка, огромное вам спасибо за эту красоту! Спасибо, что не отказали выслать мне посылку в г. Барнаул. Получила всё в целости и сохранности! Ручки у вас золотые! Деревце просто класс! В реальности оно намного красивее, чем на фото!"],
-  ["Ирина Пономаренко", "январь 2025", "Приобрела корзиночку, подарок подруге. Моя подруга, я и все остались в полнейшем неописуемом восторге! Красивый дизайн, интересное оформление с потрясающе вкусным содержимым. Первый раз приобрела у Вас подарок, но теперь знаю, что не последний!", 5],
-  ["Светлана Табакова", "январь 2025", "Неоднократно сотрудничали с Юлией, каждый подарок, сделанный её волшебными руками, это всегда восторг и множество счастливых моментов! Красиво, вкусно, стильно, нетривиально! Ты Мастер и выручалочка на любой праздник.", 5],
-  ["Тамара Темирова", "февраль 2025", "Прекрасный мастер. Уже не первый раз заказываю подарки родным в Мытищи, потому что сама из другого города. Рекомендую!", 5],
-  ["Заказ рояля", "февраль 2025", "Юля, добрый день! Вчера вручили рояль, сестра была в восторге! Потрясающий подарок и останется на память. Спасибо Вам большое!"],
-  ["Подарки учителям", "октябрь 2022", "Юлия, спасибо вам огромное за ваш труд. Учителя в восторге. Даже родители из других классов сразу обратили внимание. Ооо, говорят, какая красота и оригинально."],
-  ["Букеты к 1 сентября", "сентябрь 2022", "Спасибо огромное золотым рукам Юлии за эти прекрасные букеты. Второй год носим на 1 сентября такую красоту нашим любимым учителям. Букеты сделаны от души!"],
-  ["Машина в подарок", "август 2020", "Хочется поблагодарить Юлию за такую волшебно-великолепную работу! Ребёнок, увидев такую любимую машину, был просто в восторге! Есть один минус: жалко есть шоколад."],
-  ["Родительский комитет", "март 2023", "Юля, огромная Вам благодарность от всего родительского комитета группы «Солнышко» детского сада «Теремок», ну и лично от меня большое спасибо! Вы настоящая фея!"],
-  ["Подснежники", "март 2020", "Спасибо за замечательные букеты подснежников! Превосходный способ сделать приятное близким людям, когда вы находитесь в 1000 км друг от друга! У Юлии просто золотые руки и доброе сердце!"],
-  ["Оксана", "декабрь 2018", "Большое спасибо, Юля-мастерица! Шикарная новогодняя корзина! Как всегда сделано всё безупречно и вовремя! Прекрасный подарок!"]];
+const REV = window.SITE_DATA.reviews;
 let rn = innerWidth < 620 ? 4 : 9;
-function revs() { const R = $("#revs"); R.textContent = ""; REV.slice(0, rn).forEach(([n, d, t, s]) => R.append(el("article", "", `${s ? "<i>★★★★★</i>" : ""}<p>${t}</p><b>${n}</b><small>${d}, ВКонтакте</small>`))); $("#revMore").hidden = rn >= REV.length; }
+function revs() { const R = $("#revs"); R.textContent = ""; REV.slice(0, rn).forEach(({t:n, d, quote:t, stars:s}) => R.append(el("article", "", `${Number(s) ? "<i>★★★★★</i>" : ""}<p>${escapeHTML(t)}</p><b>${escapeHTML(n)}</b><small>${escapeHTML(d)}, ВКонтакте</small>`))); $("#revMore").hidden = rn >= REV.length; }
 $("#revMore").onclick = () => { rn = REV.length; revs(); }; revs();
 
 /* form */

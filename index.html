@@ -11,6 +11,7 @@
 <link rel="preload" href="fonts/ye-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/go-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="master.css">
 </head>
 <body>
 <div class="mock">Это макет сайта для мастерской «ШокоДар»: фото, цены и тексты взяты из вашей группы ВК</div>
@@ -100,7 +101,7 @@
 
 <section class="cat" id="katalog">
   <div class="w">
-    <div class="sh"><h2>Каталог</h2><p>Здесь 179 работ с ценами. Нажмите «+», чтобы добавить подарок в заявку: оплаты на сайте нет, я перезвоню и всё обсудим.</p></div>
+    <div class="sh"><h2>Каталог</h2><p>Работ с ценами в каталоге: <span id="work-count">179</span>. Нажмите «+», чтобы добавить подарок в заявку: оплаты на сайте нет, я перезвоню и всё обсудим.</p></div>
     <div class="tabs" id="tabs"></div>
     <div class="grid" id="grid"></div>
     <p class="more-c"><button class="btn ghost" id="more" type="button">Показать ещё</button></p>
@@ -227,13 +228,15 @@
 </section>
 </main>
 
-<footer class="foot"><div class="w foot-in"><b>ШокоДар</b><span>Букеты из конфет и вкусные подарки, Мытищи и Москва</span><a href="https://vk.ru/buketkonfet_vkusno" target="_blank" rel="noopener">Группа ВКонтакте</a><a href="tel:+79164611470">8 916 461-14-70</a></div></footer>
+<footer class="foot"><div class="w foot-in"><b>ШокоДар</b><span>Букеты из конфет и вкусные подарки, Мытищи и Москва</span><a href="https://vk.ru/buketkonfet_vkusno" target="_blank" rel="noopener">Группа ВКонтакте</a><a href="tel:+79164611470">8 916 461-14-70</a><button id="master-open" class="master-open" type="button">Вход для мастера</button></div></footer>
 
 <a class="bar" id="bar" href="#zayavka" hidden></a>
 
 <dialog id="dlg" aria-labelledby="dName"><button class="dlg-x" type="button" aria-label="Закрыть">×</button><div class="dlg-b"><div class="dlg-p"><img id="dImg" src="" alt=""><div class="dth" id="dTh"></div></div><div class="dlg-t"><p class="dcat" id="dCat"></p><h3 id="dName"></h3><strong id="dPrice"></strong><p id="dNote"></p><ul><li>Фото готового подарка до отправки</li><li>Обычный срок 2–5 дней</li></ul><button class="btn" type="button" id="dAdd">Добавить в заявку</button><a class="btn ghost" id="dVk" href="https://vk.me/buketkonfet_vkusno" target="_blank" rel="noopener">Спросить в ВК</a></div></div></dialog>
 
-<script src="data.js?v=4"></script>
-<script src="app.js?v=5"></script>
+<script>document.write('<script src="data.js?v=' + Math.floor(Date.now()/60000) + '"><\/script>')</script>
+<script src="content.js"></script>
+<script src="app.js?v=6"></script>
+<script type="module" src="master.js"></script>
 </body>
 </html>
