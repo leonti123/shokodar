@@ -173,7 +173,7 @@ form.addEventListener("submit", async e => {
   const comment = f.comment.value.trim().replace(/\s*\n\s*/g, "; ");
   const date = f.date.value && f.date.value.split("-").reverse().join(".");
   const items = pick.map(n => `${by[n].t} ${rub(by[n].p)}`).join(", ");
-  const details = ["Сайт ШокоДар", items, date && "к дате " + date, f.budget.value.trim() && "бюджет " + f.budget.value.trim(), "связь: " + f.via.value, comment].filter(Boolean).join(", ");
+  const details = ["Сайт shokodar.ru", items, date && "к дате " + date, f.budget.value.trim() && "бюджет " + f.budget.value.trim(), "связь: " + f.via.value, comment].filter(Boolean).join(", ");
   btn.disabled = true; btn.textContent = "Отправляем…";
   try {
     const r = await fetch(LEAD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({site: location.hostname, name: f.name.value.trim(), phone, details, comment, website: ""}), signal: AbortSignal.timeout(20000)});
