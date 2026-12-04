@@ -162,7 +162,9 @@ form.addEventListener("submit", async e => {
   e.preventDefault(); if (btn.disabled) return;
   const f = form.elements, bad = (x, t) => { x.classList.add("bad"); x.focus(); say(t, 1); };
   if (f.name.value.trim().length < 2) return bad(f.name, "Напишите, как к вам обращаться.");
-  if (!/^(?:[78]\d{10}|\d{10})$/.test(f.phone.value.replace(/\D/g, ""))) return bad(f.phone, "Проверьте номер телефона, в нём 11 цифр.");
+  const digits = f.phone.value.replace(/\D/g, "");
+  const phone = digits.length === 10 ? "7" + digits : digits;
+  if (!/^[78]\d{10}$/.test(phone)) return bad(f.phone, "Проверьте номер телефона, в нём 11 цифр.");
   if (!f.agree.checked) return say("Отметьте согласие на обработку данных.", 1);
   const comment = f.comment.value.trim().replace(/\s*\n\s*/g, "; ");
   const date = f.date.value && f.date.value.split("-").reverse().join(".");
@@ -170,7 +172,7 @@ form.addEventListener("submit", async e => {
   const details = ["Сайт ШокоДар", items, date && "к дате " + date, f.budget.value.trim() && "бюджет " + f.budget.value.trim(), "связь: " + f.via.value, comment].filter(Boolean).join(", ");
   btn.disabled = true; btn.textContent = "Отправляем…";
   try {
-    const r = await fetch(LEAD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({site: location.hostname, name: f.name.value.trim(), phone: f.phone.value.trim(), details, comment, website: ""}), signal: AbortSignal.timeout(20000)});
+    const r = await fetch(LEAD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({site: location.hostname, name: f.name.value.trim(), phone, details, comment, website: ""}), signal: AbortSignal.timeout(20000)});
     if (!r.ok || (await r.json()).ok !== true) throw 0;
     form.reset(); pick = []; save(); say("Спасибо, заявка принята! Я свяжусь с вами и уточню детали.");
   } catch { say('Заявка не отправилась. Напишите <a href="https://vk.me/buketkonfet_vkusno" target="_blank" rel="noopener">в ВК</a> или позвоните <a href="tel:+79164611470">8 916 461-14-70</a>.', 1); }
